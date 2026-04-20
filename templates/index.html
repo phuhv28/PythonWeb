@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-card mb-5">
+    <div class="row align-items-center gy-4">
+        <div class="col-lg-7">
+            <span class="badge bg-primary-soft text-primary mb-3">Classic Models insights</span>
+            <h1 class="display-5 mb-3">Beautiful data, smarter business decisions.</h1>
+            <p class="lead text-muted mb-4">Browse customers, review order activity, and uncover sales performance with a modern dashboard built for the Classic Models dataset.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary btn-lg" href="/customers">Browse Customers</a>
+                <a class="btn btn-outline-primary btn-lg" href="/stats">View Statistics</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card-soft h-100 p-4 d-flex flex-column justify-content-center">
+                <h2 class="section-title mb-3">Dashboard highlights</h2>
+                <ul class="list-unstyled text-muted lh-lg">
+                    <li>• Interactive customer search and order filtering</li>
+                    <li>• Sales breakdown by customer and order status</li>
+                    <li>• Clean responsive layout for desktop and mobile</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    <div class="col">
+        <div class="card card-soft h-100 p-4">
+            <h3>Customers</h3>
+            <p class="text-muted">Search customers, contact details, and location data in a responsive table.</p>
+            <a href="/customers" class="btn btn-primary">Explore Customers</a>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-soft h-100 p-4">
+            <h3>Orders</h3>
+            <p class="text-muted">Filter order history by customer and analyze order status across the business.</p>
+            <a href="/orders" class="btn btn-primary">Explore Orders</a>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-soft h-100 p-4">
+            <h3>Statistics</h3>
+            <p class="text-muted">See key metrics, sales charts, and a pivot table for product line performance.</p>
+            <a href="/stats" class="btn btn-primary">View Statistics</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+</html>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="section-title mb-2">Customers</h1>
+        <p class="text-muted mb-0">Search customer records and review contact details with a clean responsive table.</p>
+    </div>
+    <div class="w-100 w-sm-auto">
+        <div class="input-group">
+            <span class="input-group-text bg-white border-end-0">🔍</span>
+            <input type="text" id="search" class="form-control border-start-0" placeholder="Search customers...">
+        </div>
+    </div>
+</div>
+<div class="card card-soft p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="customersTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Country</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    function loadCustomers(search = '') {
+        $.get('/customers/', { search: search }, function(data) {
+            $('#customersTable tbody').empty();
+            data.forEach(customer => {
+                $('#customersTable tbody').append(`
+                    <tr>
+                        <td>${customer.customerNumber}</td>
+                        <td>${customer.customerName}</td>
+                        <td>${customer.contactFirstName} ${customer.contactLastName}</td>
+                        <td>${customer.phone}</td>
+                        <td>${customer.city}</td>
+                        <td>${customer.country}</td>
+                    </tr>
+                `);
+            });
+        });
+    }
+    $(document).ready(function() {
+        loadCustomers();
+        $('#search').on('input', function() {
+            loadCustomers($(this).val());
+        });
+    });
+</script>
+{% endblock %}
+
+</html>

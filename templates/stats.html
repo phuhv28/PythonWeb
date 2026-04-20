@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* Custom styles for your dashboard */
+    .section-title {
+        color: #2c3e50;
+        font-weight: 700;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    .stats-card {
+        background: #ffffff;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        text-align: center;
+        border: 1px solid #e9ecef;
+    }
+    .stats-card strong {
+        display: block;
+        font-size: 2rem;
+        color: #0d6efd;
+    }
+    .card-soft {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .table-responsive {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="mb-5">
+        <h1 class="section-title mb-2">Sales Statistics</h1>
+        <p class="text-muted">A summary of total sales, order performance, and product line insights across your business.</p>
+    </div>
+
+    <div class="stats-grid mb-5">
+        <div class="stats-card">
+            <strong id="totalSales">--</strong>
+            <div class="text-muted text-uppercase small fw-bold">Total Sales</div>
+        </div>
+        <div class="stats-card">
+            <strong id="totalOrders">--</strong>
+            <div class="text-muted text-uppercase small fw-bold">Total Orders</div>
+        </div>
+        <div class="stats-card">
+            <strong id="totalCustomers">--</strong>
+            <div class="text-muted text-uppercase small fw-bold">Total Customers</div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card card-soft p-4 h-100">
+                <h2 class="section-title fs-4 mb-3">Sales by Customer</h2>
+                <div id="salesChart" style="width:100%; min-height:400px;"></div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card card-soft p-4 h-100">
+                <h2 class="section-title fs-4 mb-3">Orders by Status</h2>
+                <div id="statusChart" style="width:100%; min-height:400px;"></div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card card-soft p-4">
+                <h2 class="section-title fs-4 mb-2">Pivot Table</h2>
+                <p class="text-muted small mb-4">Detailed breakdown of sales by product line and customer.</p>
+                <div id="pivotTable" class="table-responsive">
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        // 1. Fetch Key Statistics
+        $.get('/stats/', function(data) {
+            $('#totalSales').text(`$${Number(data.total_sales).toLocaleString(undefined, {minimumFractionDigits: 2})}`);
+            $('#totalOrders').text(data.total_orders);
+            $('#totalCustomers').text(data.total_customers);
+        }).fail(function() {
+            console.error("Could not load /stats/");
+        });
+
+        // 2. Load Sales Bar Chart
+        $.get('/charts/sales_by_customer', function(data) {
+            // If data is a string, parse it. If it's already an object, use it directly.
+            let plotData = typeof data === 'string' ? JSON.parse(data) : data;
+            Plotly.newPlot('salesChart', plotData.data, plotData.layout, {responsive: true});
+        });
+
+        // 3. Load Order Status Pie Chart
+        $.get('/charts/orders_by_status', function(data) {
+            let plotData = typeof data === 'string' ? JSON.parse(data) : data;
+            Plotly.newPlot('statusChart', plotData.data, plotData.layout, {responsive: true});
+        });
+
+        // 4. Build Pivot Table
+        $.get('/pivot/sales', function(data) {
+            let productLines = new Set();
+            Object.values(data).forEach(row => Object.keys(row).forEach(pl => productLines.add(pl)));
+            
+            let sortedProductLines = Array.from(productLines).sort();
+            
+            let table = '<table class="table table-hover table-sm align-middle mb-0"><thead><tr class="table-light"><th>Customer</th>';
+            sortedProductLines.forEach(pl => table += `<th>${pl}</th>`);
+            table += '</tr></thead><tbody>';
+            
+            Object.keys(data).sort().forEach(customer => {
+                table += `<tr><td class="fw-bold">${customer}</td>`;
+                sortedProductLines.forEach(pl => {
+                    let value = data[customer][pl] || 0;
+                    table += `<td>$${value.toFixed(2)}</td>`;
+                });
+                table += '</tr>';
+            });
+            
+            table += '</tbody></table>';
+            $('#pivotTable').html(table);
+        });
+    });
+</script>
+{% endblock %}
